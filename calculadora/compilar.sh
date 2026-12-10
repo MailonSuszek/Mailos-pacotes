@@ -24,6 +24,24 @@ ld -m elf_i386 -T ../../src/userspace/programa.ld -o calculadora.elf calculadora
 objcopy -O binary calculadora.elf calculadora.app
 rm -f calculadora.o calculadora.elf
 
+# .comp (arquivo compactado do sistema, formato do kernel): so é regravado
+# quando o .app muda. O LZSS é determinístico - se o conteúdo novo for igual
+# ao atual, o arquivo fica intacto (nada para commitar).
+COMP=calculadora.app.comp
+if [ -f ../../ferramentas/comp.py ]; then
+    python3 ../../ferramentas/comp.py compactar calculadora.app \
+        /tmp/calculadora.app.comp.novo >/dev/null
+    if cmp -s /tmp/calculadora.app.comp.novo "$COMP"; then
+        rm -f /tmp/calculadora.app.comp.novo
+        echo "mantido: $RAIZ/$COMP (sem alteracao)"
+    else
+        mv /tmp/calculadora.app.comp.novo "$COMP"
+        echo "gerado:  $RAIZ/$COMP ($(stat -c %s "$COMP") bytes)"
+    fi
+else
+    echo "AVISO: ferramentas/comp.py nao encontrado; $COMP nao regenerado." >&2
+fi
+
 echo "gerado: $RAIZ/calculadora.app ($(stat -c %s calculadora.app) bytes)"
-echo "para publicar no GitHub Releases (a pagina web recusa .app, a API nao):"
-echo "  gh release upload <tag> calculadora.app --repo MailonSuszek/Mailos-pacotes"
+echo "para publicar no GitHub Releases: rode o compilar.sh do Mailos"
+echo "  (ele envia o calculadora.app.comp para a release calculadora.app)"
