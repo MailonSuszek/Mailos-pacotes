@@ -20,7 +20,7 @@ CFLAGS=(
 )
 
 gcc "${CFLAGS[@]}" -c calculadora.c -o calculadora.o
-ld -m elf_i386 -T ../../src/userspace/programa.ld -o calculadora.elf calculadora.o
+ld -m elf_i386 -T ../../src/userspace/app_externo.ld -o calculadora.elf calculadora.o
 objcopy -O binary calculadora.elf calculadora.app
 rm -f calculadora.o calculadora.elf
 

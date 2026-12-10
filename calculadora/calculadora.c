@@ -5,14 +5,19 @@
  * aparece em Configuracoes > Aplicativos; pode ser removido (SYS_REMOVER_APP).
  *
  * Programa de usuario avulso (ring 3), binario plano carregado em
- * 0x40000000 (src/userspace/programa.ld), usando apenas chamadas de sistema:
- * nada das bibliotecas do shell - e autocontido.
+ * 0x40FC0000 (src/userspace/app_externo.ld), usando apenas chamadas de
+ * sistema: nada das bibliotecas do shell - e autocontido.
+ *
+ * O cabecalho no inicio do binario (cabecalho_app_t de mailos_abi.h) declara
+ * o comando "calc": o shell o registra ao ler o .app instalado.
  *
  * Recompilar (fora do compilar.sh principal, de proposito):
  *   ./aplicativos/calculadora/compilar.sh
  *
  * Operacoes: + - * / % e parenteses. Comandos: ajuda, limpar, sair.
  */
+
+#include "mailos_abi.h"
 
 typedef unsigned int u32;
 
@@ -183,7 +188,19 @@ static int expr(void)
     }
 }
 
-__attribute__((noreturn)) __attribute__((section(".text._start")))
+void _start(void);
+
+/* Cabecalho lido pelo shell ao procurar o comando: o proprio .app declara
+ * que registra "calc". Fica em .inicio, no comeco do binario. */
+__attribute__((section(".inicio"), used))
+const cabecalho_app_t cabecalho_app = {
+    MAILOS_APP_MAGIA,
+    MAILOS_APP_VERSAO,
+    "calc",
+    (unsigned int)_start,
+};
+
+__attribute__((section(".text._start")))
 void _start(void)
 {
     char linha[128];
@@ -200,8 +217,7 @@ void _start(void)
 
         if (texto_igual(linha, "sair") || texto_igual(linha, "q")) {
             escrever("Ate mais!\n");
-            syscall(SYS_SAIR, 0, 0, 0);
-            for (;;) { }
+            return;   /* volta ao shell */
         }
         if (texto_igual(linha, "ajuda")) {
             escrever("Operacoes: + - * / % e parenteses.\n"
