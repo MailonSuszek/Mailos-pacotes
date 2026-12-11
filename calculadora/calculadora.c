@@ -10,7 +10,8 @@
  * (src/include/api_apps.h) e desenha por ela (libjanela/libfer).
  *
  * O cabecalho no inicio do binario (cabecalho_app_t de mailos_abi.h) declara
- * o comando "calc": o shell o registra ao ler o .app instalado.
+ * o comando "calc" e a descricao "calculadora": o shell os registra ao ler o
+ * .app instalado.
  *
  * Recompilar (fora do compilar.sh principal, de proposito):
  *   ./pacotes/calculadora/compilar.sh
@@ -443,12 +444,14 @@ static void desenhar(void)
 void _start(const api_apps_t *api_entrada);
 
 /* Cabecalho lido pelo shell ao procurar o comando: o proprio .app declara
- * que registra "calc". Fica em .inicio, no comeco do binario. */
+ * que registra "calc" e como se descreve em "ajuda". Fica em .inicio, no
+ * comeco do binario. */
 __attribute__((section(".inicio"), used))
 const cabecalho_app_t cabecalho_app = {
     MAILOS_APP_MAGIA,
     MAILOS_APP_VERSAO,
     "calc",
+    "calculadora",
     (unsigned int)_start,
 };
 
