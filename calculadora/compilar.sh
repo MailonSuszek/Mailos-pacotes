@@ -16,7 +16,7 @@ CFLAGS=(
     -fno-stack-protector -fno-builtin -fno-omit-frame-pointer
     -mno-sse -mno-mmx -mno-80387 -msoft-float -nostdlib
     -Wall -Wextra
-    -I../../src/include
+    -I../../src/include -I../../grafico
 )
 
 gcc "${CFLAGS[@]}" -c calculadora.c -o calculadora.o
